@@ -112,10 +112,10 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 <footer><div class="wrap footer-row"><span>© <span id="year"></span> 鮮果食季 FRESH FRUIT IN SEASON</span><span>新鮮現採，產地直送</span></div></footer>
 <script>
 const fruits = [
- {id:"sugar-tangerine", name:"砂糖橘", image:"images/sugar_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:850}], testEnabled:true},
- {id:"freemont", name:"佛利蒙", image:"images/freemont_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:850}], testEnabled:true},
- {id:"orange", name:"柳丁", image:"images/liu_ding.jpeg", status:"含運價", detail:"", specs:[{name:"10斤",price:500},{name:"20斤",price:800},{name:"30斤",price:1180}], testEnabled:true},
- {id:"king-citrus", name:"帝王柑", image:"images/diwang.jpg", status:"含運價", detail:"", specs:[{name:"10斤禮盒裝",price:850},{name:"20斤",price:1500}], testEnabled:true},
+ {id:"sugar-tangerine", name:"砂糖橘", image:"images/sugar_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:860}], testEnabled:true},
+ {id:"freemont", name:"佛利蒙", image:"images/freemont_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:860}], testEnabled:true},
+ {id:"orange", name:"柳丁", image:"images/liu_ding.jpeg", status:"含運價", detail:"", specs:[{name:"10斤",price:500},{name:"20斤",price:850},{name:"30斤",price:1180}], testEnabled:true},
+ {id:"king-citrus", name:"帝王柑", image:"images/diwang.jpg", status:"含運價", detail:"", specs:[{name:"10斤禮盒裝",price:860},{name:"20斤",price:1550}], testEnabled:true},
  {id:"lemon", name:"檸檬", image:"images/lemon.jpg", status:"含運價", detail:"", specs:[{name:"10斤",price:600},{name:"20斤",price:1100}], testEnabled:true},
  {id:"pomelo", name:"文旦", image:"images/pomelo.jpg", status:"暫無供應", detail:"目前暫無供應，請留意最新公告。", specs:[], testEnabled:false}
 ];
@@ -136,7 +136,7 @@ fruitGrid.innerHTML = fruits.map(f => `
     <select class="spec-select" id="spec-${f.id}" data-spec="${f.id}">
      ${f.specs.map(spec => `<option value="${spec.name}">${spec.name}｜NT$${spec.price.toLocaleString("en-US")}（含運）</option>`).join("")}
     </select>
-    <button class="button" type="button" data-add="${f.id}">加入購物車（測試）</button>
+    <button class="button" type="button" data-add="${f.id}">加入購物車</button>
    ` : `<button class="button" type="button" disabled>目前暫無供應</button>`}
   </div>
  </article>
