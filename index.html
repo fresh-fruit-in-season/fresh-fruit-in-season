@@ -169,7 +169,7 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 <script>
 /* ===== 設定：貼上 Google Apps Script「網頁應用程式」網址 =====
    未填寫時，送出訂單會提示改用 LINE 下單，不會送出任何資料。 */
-const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbwhz834wg5sD5GPaw1QAYUeHd6a-75Z4wxbdWbrIYvu_5KvpV1Fdnlo_07NfrlTXSchQQ/exec";
+const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbzjzQny4a8rvq_fpjvWF-PzrRG_g6Txs05-xhNN6lhIb9NYGU7Q_2MGDo--Kt1YVGl3Hw/exec";
 
 const STORAGE_KEY = "ffis_cart_v1";
 const MAX_QTY = 99;
@@ -387,11 +387,17 @@ function orderSummary(o) {
  return lines.join("\n");
 }
 
-function showOrderResult(message, summary, isError) {
+function showOrderResult(message, summary, isError, detail) {
  orderResult.textContent = "";
  orderResult.className = "order-result" + (isError ? " error" : "");
  const p = document.createElement("p");
  p.textContent = message;
+ if (detail) {
+  const small = document.createElement("p");
+  small.style.cssText = "margin-top:6px;font-size:12px;opacity:.8";
+  small.textContent = "錯誤原因：" + detail;
+  p.append(small);
+ }
  const pre = document.createElement("pre");
  pre.textContent = summary;
  const copy = document.createElement("button");
@@ -470,7 +476,13 @@ orderForm.addEventListener("submit", async event => {
   showOrderResult(`訂單已送出！訂單編號 ${order.orderId}。我們會透過 LINE 或電話與你確認訂單內容與付款方式，謝謝你。`, summary, false);
   showToast("訂單已送出");
  } catch (err) {
-  showOrderResult(`訂單暫時無法送出（訂單編號 ${order.orderId}）。請先不要重複送出，改用 LINE 私訊把下方內容傳給我們，我們會儘快處理。`, summary, true);
+  console.error("送出訂單失敗", err);
+  let reason;
+  if (err.name === "AbortError") reason = "連線逾時（超過 20 秒沒有回應）";
+  else if (err instanceof SyntaxError) reason = "伺服器回傳的不是訂單系統的資料（網址不正確，或部署的存取權不是「所有人」）";
+  else if (err instanceof TypeError) reason = "無法連線到訂單系統（網址不正確、網路中斷或被瀏覽器擋下）";
+  else reason = "訂單系統回報：" + err.message;
+  showOrderResult(`訂單暫時無法送出（訂單編號 ${order.orderId}）。請先不要重複送出，改用 LINE 私訊把下方內容傳給我們，我們會儘快處理。`, summary, true, reason);
  } finally {
   clearTimeout(timer);
   submitting = false;
