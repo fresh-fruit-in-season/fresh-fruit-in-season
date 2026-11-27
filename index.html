@@ -8,6 +8,8 @@
 <style>
 :root{--cream:#f5f0e6;--paper:#fffdf8;--green:#314b35;--olive:#78815a;--orange:#d99b35;--ink:#263127;--muted:#6e7568;--line:#ddd8ca}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:84px}
 a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
 header{position:sticky;top:0;z-index:10;background:rgba(245,240,230,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(49,75,53,.12)}
 .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-family:serif;font-size:25px;letter-spacing:.12em;color:var(--green);white-space:nowrap}.brand small{display:block;font-family:Arial,sans-serif;font-size:9px;letter-spacing:.28em;margin-top:-5px;color:var(--muted)}
@@ -39,13 +41,16 @@ h1{font-family:serif;font-weight:400;font-size:clamp(36px,4.5vw,60px);line-heigh
 footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:20px;align-items:center}
 @media(max-width:760px){.wrap{width:min(100% - 28px,560px)}.nav{min-height:66px;align-items:flex-start;padding:13px 0;flex-direction:column;gap:7px}.brand{font-size:22px}.brand small{display:inline;margin-left:8px}nav{gap:15px;flex-wrap:wrap;font-size:12px}.hero{padding:25px 0 45px}.hero-grid,.story-grid{grid-template-columns:1fr;gap:24px}.hero-grid>div:first-child{order:1}.hero-image{order:0}.hero-image img{height:290px}h1{font-size:46px;margin:12px 0}.section{padding:45px 0}.season-grid{grid-template-columns:1fr 1fr;gap:12px}.fruit{padding:8px 8px 15px}.fruit img{height:170px}.fruit-body{padding:11px 4px 0}.fruit h3{font-size:17px}.fruit p{font-size:12px;min-height:56px}.fruit .button{font-size:12px;padding:10px 6px}.story img{height:270px}.story h2{font-size:34px}.info-grid{grid-template-columns:1fr}.footer-row{flex-direction:column;align-items:flex-start}}
 
-/* 新增購物車測試元件；原有版面樣式保持不變 */
+/* 購物車與訂單元件 */
 .cart-total{display:flex;justify-content:space-between;gap:16px;padding:18px 0 4px;border-top:1px solid var(--line);margin-top:16px;color:var(--green)}
 .cart-nav{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);color:var(--green);font-size:12px;white-space:nowrap}
 .cart-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 5px;border-radius:50%;background:var(--orange);color:white;font-size:12px}
+.cart-count.bump{animation:bump .35s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 .demo-notice{margin:0 0 22px;padding:12px 16px;background:#f1e7d2;color:#66583d;font-size:13px;text-align:center}
 .fruit .spec-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
 .fruit .spec-select{width:100%;padding:9px 8px;border:1px solid var(--line);background:var(--paper);color:var(--green);font:inherit;font-size:13px;margin-bottom:10px}
+.fruit .button.added{background:var(--orange)}
 .cart-section{padding:0 0 62px}
 .cart-box{background:var(--paper);border:1px solid rgba(49,75,53,.12);padding:24px}
 .cart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -62,8 +67,34 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 .cart-foot p{margin:0;color:var(--muted);font-size:13px}
 .cart-actions{display:flex;gap:10px;flex-wrap:wrap}
 .button.secondary{background:transparent;color:var(--green);border:1px solid var(--green)}
-.test-result{margin-top:18px;padding:18px;background:#e8ebdf;color:var(--green);font-size:14px}
-@media(max-width:760px){.cart-box{padding:16px}.cart-item{grid-template-columns:1fr auto;gap:8px}.cart-item .remove-item{grid-column:2;justify-self:end}.cart-item .qty-control{grid-column:2;grid-row:1}.cart-item-info{grid-column:1;grid-row:1}.cart-foot{align-items:flex-start;flex-direction:column}.cart-actions{width:100%}.cart-actions .button{flex:1}}
+.button:disabled{opacity:.6;cursor:wait}
+
+.order-form{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.order-form h4{margin:0 0 14px;color:var(--green);font-family:serif;font-size:20px;font-weight:400;letter-spacing:.06em}
+.order-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.order-fields label{display:block;font-size:12px;color:var(--muted)}
+.order-fields .full{grid-column:1/-1}
+.order-fields input,.order-fields textarea{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;border-radius:2px}
+.order-fields input:focus,.order-fields textarea:focus{outline:2px solid rgba(120,129,90,.45);outline-offset:1px}
+.order-fields textarea{min-height:80px;resize:vertical}
+.req{color:#b4532f}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+.order-result{margin-top:18px;padding:18px;background:#e8ebdf;color:var(--green);font-size:14px}
+.order-result.error{background:#f3e3da;color:#7a3b25}
+.order-result p{margin:0}
+.order-result pre{margin:12px 0 0;padding:12px;background:var(--paper);color:var(--ink);white-space:pre-wrap;word-break:break-word;font:inherit;font-size:13px;line-height:1.7}
+.order-result .button{margin-top:12px}
+
+.toast{position:fixed;left:50%;bottom:24px;z-index:30;max-width:calc(100% - 32px);padding:12px 20px;background:var(--green);color:#fff;font-size:14px;text-align:center;border-radius:2px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,20px);pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.mini-cart{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--green);color:#fff;font-size:14px;box-shadow:0 -4px 18px rgba(0,0,0,.15)}
+.mini-cart strong{color:#f3d9a0;font-weight:500}
+
+@media(max-width:760px){.cart-box{padding:16px}.cart-item{grid-template-columns:1fr auto;gap:8px}.cart-item .remove-item{grid-column:2;justify-self:end}.cart-item .qty-control{grid-column:2;grid-row:1}.cart-item-info{grid-column:1;grid-row:1}.cart-foot{align-items:flex-start;flex-direction:column}.cart-actions{width:100%}.cart-actions .button{flex:1}
+ .order-fields{grid-template-columns:1fr}.order-fields input,.order-fields textarea{font-size:16px}
+ .toast{bottom:76px}.mini-cart{display:flex}body.has-mini{padding-bottom:62px}}
 
 </style>
 </head>
@@ -86,7 +117,28 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 <div class="season-grid" id="fruit-grid"></div>
 
 </div></section>
-<section class="cart-section" id="cart"><div class="wrap"><div class="cart-box"><div class="cart-head"><h3>我的購物車</h3></div><div id="cart-items" class="cart-items"><div class="cart-empty">購物車目前是空的，先從上方選擇想認識的水果吧。</div></div><div class="cart-foot"><p>商品價格皆含運費；滿額折扣依商品總額計算。目前尚未開放線上正式下單，請透過聯絡方式洽詢。</p><div class="cart-actions"><button class="button secondary" id="clear-cart" type="button">清空購物車</button><button class="button" id="test-checkout" type="button">確認購物清單</button></div></div><div id="test-result" class="test-result" hidden role="status"></div></div></div></section>
+<section class="cart-section" id="cart"><div class="wrap"><div class="cart-box">
+<div class="cart-head"><h3>我的購物車</h3></div>
+<div id="cart-items" class="cart-items"><div class="cart-empty">購物車目前是空的，先從上方選擇想認識的水果吧。</div></div>
+
+<form id="order-form" class="order-form" hidden>
+ <h4>收件資料</h4>
+ <div class="order-fields">
+  <label>姓名 <span class="req">*</span><input name="customerName" type="text" required maxlength="30" autocomplete="name"></label>
+  <label>電話 <span class="req">*</span><input name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel"></label>
+  <label class="full">收件地址 <span class="req">*</span><input name="address" type="text" required maxlength="120" autocomplete="street-address"></label>
+  <label>希望到貨日（選填，實際日期依採收狀況確認）<input name="deliveryDate" type="date"></label>
+  <label class="full">備註（選填）<textarea name="note" maxlength="300" placeholder="例如：收件時間、是否可放置管理室"></textarea></label>
+  <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+ </div>
+ <div class="cart-foot">
+  <p>商品價格皆含運費；滿額折扣依商品總額計算。送出訂單後，店家會透過 LINE 或電話與你確認訂單及付款方式。</p>
+  <div class="cart-actions"><button class="button secondary" id="clear-cart" type="button">清空購物車</button><button class="button" id="submit-order" type="submit">送出訂單</button></div>
+ </div>
+</form>
+
+<div id="order-result" class="order-result" hidden role="status"></div>
+</div></div></section>
 <section class="section story" id="story"><div class="wrap story-grid">
 <div class="story-photo">
 <img src="images/orchard.jpeg" alt="果園與果樹">
@@ -110,7 +162,18 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 </div></div></section>
 </main>
 <footer><div class="wrap footer-row"><span>© <span id="year"></span> 鮮果食季 FRESH FRUIT IN SEASON</span><span>新鮮現採，產地直送</span></div></footer>
+
+<a class="mini-cart" id="mini-cart" href="#cart" hidden><span id="mini-cart-text"></span><strong>查看購物車 →</strong></a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
+/* ===== 設定：貼上 Google Apps Script「網頁應用程式」網址 =====
+   未填寫時，送出訂單會提示改用 LINE 下單，不會送出任何資料。 */
+const ORDER_ENDPOINT = "https://script.google.com/macros/s/AKfycbwhz834wg5sD5GPaw1QAYUeHd6a-75Z4wxbdWbrIYvu_5KvpV1Fdnlo_07NfrlTXSchQQ/exec";
+
+const STORAGE_KEY = "ffis_cart_v1";
+const MAX_QTY = 99;
+
 const fruits = [
  {id:"sugar-tangerine", name:"砂糖橘", image:"images/sugar_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:860}], testEnabled:true},
  {id:"freemont", name:"佛利蒙", image:"images/freemont_tangerine.jpeg", status:"含運價", detail:"", specs:[{name:"5斤",price:500},{name:"10斤",price:860}], testEnabled:true},
@@ -124,7 +187,12 @@ const cart = {};
 const fruitGrid = document.getElementById("fruit-grid");
 const cartItems = document.getElementById("cart-items");
 const cartCount = document.getElementById("cart-count");
-const testResult = document.getElementById("test-result");
+const orderForm = document.getElementById("order-form");
+const orderResult = document.getElementById("order-result");
+const submitBtn = document.getElementById("submit-order");
+const toast = document.getElementById("toast");
+const miniCart = document.getElementById("mini-cart");
+const miniCartText = document.getElementById("mini-cart-text");
 
 fruitGrid.innerHTML = fruits.map(f => `
  <article class="fruit">
@@ -142,37 +210,116 @@ fruitGrid.innerHTML = fruits.map(f => `
  </article>
 `).join("");
 
+/* ---------- 工具 ---------- */
+const fmt = n => n.toLocaleString("en-US");
+
+function findSpec(item) {
+ const fruit = fruits.find(f => f.id === item.fruitId);
+ const spec = fruit && fruit.specs.find(s => s.name === item.spec);
+ return {fruit, spec};
+}
+
+function getEntries() {
+ return Object.entries(cart).filter(([, item]) => item.qty > 0);
+}
+
+function getTotals() {
+ const subtotal = getEntries().reduce((sum, [, item]) => {
+  const {spec} = findSpec(item);
+  return sum + (spec ? spec.price * item.qty : 0);
+ }, 0);
+ const discount = Math.floor(subtotal / 2000) * 50;
+ return {subtotal, discount, total: subtotal - discount};
+}
+
+/* ---------- 提示訊息（toast） ---------- */
+let toastTimer;
+function showToast(message) {
+ toast.textContent = message;
+ toast.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function flashButton(btn) {
+ clearTimeout(btn._timer);
+ btn.textContent = "已加入 ✓";
+ btn.classList.add("added");
+ btn._timer = setTimeout(() => {
+  btn.textContent = "加入購物車";
+  btn.classList.remove("added");
+ }, 1300);
+}
+
+function bumpBadge() {
+ cartCount.classList.remove("bump");
+ void cartCount.offsetWidth;
+ cartCount.classList.add("bump");
+}
+
+/* ---------- 購物車儲存（localStorage） ---------- */
+function saveCart() {
+ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) {}
+}
+
+function loadCart() {
+ try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  Object.values(saved).forEach(item => {
+   const fruit = fruits.find(f => f.id === item.fruitId);
+   if (!fruit || !fruit.testEnabled) return;
+   if (!fruit.specs.some(s => s.name === item.spec)) return;
+   const qty = Math.min(MAX_QTY, parseInt(item.qty, 10) || 0);
+   if (qty < 1) return;
+   cart[`${fruit.id}__${item.spec}`] = {fruitId: fruit.id, spec: item.spec, qty};
+  });
+ } catch (e) {}
+}
+
+/* ---------- 畫面 ---------- */
+let cartInView = false;
+
+function updateMiniCart(count, total) {
+ if (count !== undefined) miniCartText.textContent = `共 ${count} 件・NT$${fmt(total)}`;
+ const show = getEntries().length > 0 && !cartInView;
+ miniCart.hidden = !show;
+ document.body.classList.toggle("has-mini", show);
+}
+
 function renderCart() {
- const entries = Object.entries(cart).filter(([, item]) => item.qty > 0);
- cartCount.textContent = entries.reduce((sum, [, item]) => sum + item.qty, 0);
+ const entries = getEntries();
+ const count = entries.reduce((sum, [, item]) => sum + item.qty, 0);
+ cartCount.textContent = count;
+ orderForm.hidden = !entries.length;
+
  if (!entries.length) {
   cartItems.innerHTML = '<div class="cart-empty">購物車目前是空的，先從上方選擇想認識的水果吧。</div>';
+  updateMiniCart(0, 0);
   return;
  }
  cartItems.innerHTML = entries.map(([key, item]) => {
-  const fruit = fruits.find(f => f.id === item.fruitId);
-  const specInfo = fruit.specs.find(s => s.name === item.spec);
-  const unitPrice = specInfo ? specInfo.price : 0;
+  const {fruit, spec} = findSpec(item);
+  const unitPrice = spec ? spec.price : 0;
   return `<div class="cart-item">
-   <div class="cart-item-info"><span class="cart-item-name">${fruit.name}・${item.spec}</span><small>單價 NT$${unitPrice.toLocaleString("en-US")}（含運）・小計 NT$${(unitPrice * item.qty).toLocaleString("en-US")}</small></div>
+   <div class="cart-item-info"><span class="cart-item-name">${fruit.name}・${item.spec}</span><small>單價 NT$${fmt(unitPrice)}（含運）・小計 NT$${fmt(unitPrice * item.qty)}</small></div>
    <div class="qty-control"><button type="button" aria-label="減少數量" data-minus="${key}">−</button><span>${item.qty}</span><button type="button" aria-label="增加數量" data-plus="${key}">＋</button></div>
    <button type="button" class="remove-item" data-remove="${key}">移除</button>
   </div>`;
  }).join("");
- const subtotal = entries.reduce((sum, [, item]) => {
-  const fruit = fruits.find(f => f.id === item.fruitId);
-  const specInfo = fruit.specs.find(s => s.name === item.spec);
-  return sum + (specInfo ? specInfo.price * item.qty : 0);
- }, 0);
- const discount = subtotal >= 2000 ? Math.floor(subtotal / 2000) * 50 : 0;
- const total = subtotal - discount;
+ const {subtotal, discount, total} = getTotals();
  cartItems.insertAdjacentHTML("beforeend", `
-  <div class="cart-total"><span>商品總額（含運）</span><strong>NT$${subtotal.toLocaleString("en-US")}</strong></div>
-  <div class="cart-total"><span>滿額折扣（每滿 $2,000 折 $50）</span><strong>− NT$${discount.toLocaleString("en-US")}</strong></div>
-  <div class="cart-total"><strong>折扣後總額</strong><strong>NT$${total.toLocaleString("en-US")}</strong></div>
+  <div class="cart-total"><span>商品總額（含運）</span><strong>NT$${fmt(subtotal)}</strong></div>
+  <div class="cart-total"><span>滿額折扣（每滿 $2,000 折 $50）</span><strong>− NT$${fmt(discount)}</strong></div>
+  <div class="cart-total"><strong>折扣後總額</strong><strong>NT$${fmt(total)}</strong></div>
  `);
+ updateMiniCart(count, total);
 }
 
+function hideOrderResult() {
+ orderResult.hidden = true;
+}
+
+/* ---------- 加入購物車 ---------- */
 fruitGrid.addEventListener("click", event => {
  const button = event.target.closest("[data-add]");
  if (!button) return;
@@ -181,13 +328,21 @@ fruitGrid.addEventListener("click", event => {
  const select = fruitGrid.querySelector(`[data-spec="${fruit.id}"]`);
  const spec = select.value;
  const key = `${fruit.id}__${spec}`;
- if (!cart[key]) cart[key] = {fruitId:fruit.id, spec, qty:0};
+ if (!cart[key]) cart[key] = {fruitId: fruit.id, spec, qty: 0};
+ if (cart[key].qty >= MAX_QTY) {
+  showToast(`單項商品最多可訂 ${MAX_QTY} 件`);
+  return;
+ }
  cart[key].qty += 1;
- testResult.hidden = false;
- testResult.textContent = `已將「${fruit.name}・${spec}」加入購物車。`;
+ saveCart();
+ hideOrderResult();
  renderCart();
+ bumpBadge();
+ flashButton(button);
+ showToast(`已加入購物車：${fruit.name}・${spec}（目前 ${cart[key].qty} 件）`);
 });
 
+/* ---------- 購物車內調整 ---------- */
 cartItems.addEventListener("click", event => {
  const minus = event.target.closest("[data-minus]");
  const plus = event.target.closest("[data-plus]");
@@ -197,37 +352,150 @@ cartItems.addEventListener("click", event => {
   cart[key].qty -= 1;
   if (cart[key].qty <= 0) delete cart[key];
  } else if (plus) {
-  cart[plus.dataset.plus].qty += 1;
+  const key = plus.dataset.plus;
+  if (cart[key].qty >= MAX_QTY) { showToast(`單項商品最多可訂 ${MAX_QTY} 件`); return; }
+  cart[key].qty += 1;
  } else if (remove) {
   delete cart[remove.dataset.remove];
  } else return;
+ saveCart();
+ hideOrderResult();
  renderCart();
- testResult.hidden = true;
 });
 
 document.getElementById("clear-cart").addEventListener("click", () => {
  Object.keys(cart).forEach(key => delete cart[key]);
+ saveCart();
+ hideOrderResult();
  renderCart();
- testResult.hidden = false;
- testResult.textContent = "購物車已清空。";
+ showToast("購物車已清空");
 });
 
-document.getElementById("test-checkout").addEventListener("click", () => {
- const count = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
- testResult.hidden = false;
- const subtotal = Object.values(cart).reduce((sum, item) => {
-  const fruit = fruits.find(f => f.id === item.fruitId);
-  const specInfo = fruit.specs.find(s => s.name === item.spec);
-  return sum + (specInfo ? specInfo.price * item.qty : 0);
- }, 0);
- const discount = subtotal >= 2000 ? Math.floor(subtotal / 2000) * 50 : 0;
- const total = subtotal - discount;
- testResult.textContent = count
-  ? `購物清單：共 ${count} 件商品，商品總額 NT$${subtotal.toLocaleString("en-US")}，滿額折扣 NT$${discount.toLocaleString("en-US")}，折扣後金額（含運）NT$${total.toLocaleString("en-US")}。目前尚未開放線上正式下單，請透過聯絡方式洽詢。`
-  : "購物車目前是空的，請先加入測試商品。";
+/* ---------- 送出訂單 ---------- */
+function makeOrderId() {
+ const d = new Date();
+ const pad = n => String(n).padStart(2, "0");
+ const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+ return `FF${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rand}`;
+}
+
+function orderSummary(o) {
+ const lines = [`訂單編號：${o.orderId}`, `姓名：${o.name}`, `電話：${o.phone}`, `地址：${o.address}`];
+ if (o.deliveryDate) lines.push(`希望到貨日：${o.deliveryDate}`);
+ if (o.note) lines.push(`備註：${o.note}`);
+ lines.push("", ...o.items.map(i => `${i.name}・${i.spec} × ${i.qty}　NT$${fmt(i.unitPrice * i.qty)}`), `折扣後總額：NT$${fmt(o.total)}`);
+ return lines.join("\n");
+}
+
+function showOrderResult(message, summary, isError) {
+ orderResult.textContent = "";
+ orderResult.className = "order-result" + (isError ? " error" : "");
+ const p = document.createElement("p");
+ p.textContent = message;
+ const pre = document.createElement("pre");
+ pre.textContent = summary;
+ const copy = document.createElement("button");
+ copy.type = "button";
+ copy.className = "button secondary";
+ copy.textContent = "複製訂單內容";
+ copy.addEventListener("click", async () => {
+  try {
+   await navigator.clipboard.writeText(summary);
+   showToast("已複製訂單內容");
+  } catch (e) {
+   showToast("無法自動複製，請長按文字手動複製");
+  }
+ });
+ orderResult.append(p, pre, copy);
+ orderResult.hidden = false;
+ orderResult.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+let submitting = false;
+orderForm.addEventListener("submit", async event => {
+ event.preventDefault();
+ if (submitting) return;
+ const entries = getEntries();
+ if (!entries.length) { showToast("購物車是空的，請先加入商品"); return; }
+
+ const f = orderForm.elements;
+ if (f.website.value) return; // 防機器人欄位被填寫時，直接略過
+ const phoneDigits = f.phone.value.replace(/\D/g, "");
+ if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+  showToast("請填寫正確的聯絡電話");
+  f.phone.focus();
+  return;
+ }
+
+ const {subtotal, discount, total} = getTotals();
+ const order = {
+  orderId: makeOrderId(),
+  name: f.customerName.value.trim(),
+  phone: f.phone.value.trim(),
+  address: f.address.value.trim(),
+  deliveryDate: f.deliveryDate.value,
+  note: f.note.value.trim(),
+  items: entries.map(([, item]) => {
+   const {fruit, spec} = findSpec(item);
+   return {name: fruit.name, spec: item.spec, qty: item.qty, unitPrice: spec.price};
+  }),
+  subtotal, discount, total
+ };
+ const summary = orderSummary(order);
+
+ if (!ORDER_ENDPOINT) {
+  showOrderResult("線上訂單功能尚未開放，請複製下方內容，用 LINE 私訊傳給我們。", summary, true);
+  return;
+ }
+
+ submitting = true;
+ submitBtn.disabled = true;
+ submitBtn.textContent = "送出中…";
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 20000);
+ try {
+  const res = await fetch(ORDER_ENDPOINT, {
+   method: "POST",
+   headers: {"Content-Type": "text/plain;charset=utf-8"},
+   body: JSON.stringify(order),
+   signal: controller.signal
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "server error");
+
+  Object.keys(cart).forEach(key => delete cart[key]);
+  saveCart();
+  orderForm.reset();
+  renderCart();
+  showOrderResult(`訂單已送出！訂單編號 ${order.orderId}。我們會透過 LINE 或電話與你確認訂單內容與付款方式，謝謝你。`, summary, false);
+  showToast("訂單已送出");
+ } catch (err) {
+  showOrderResult(`訂單暫時無法送出（訂單編號 ${order.orderId}）。請先不要重複送出，改用 LINE 私訊把下方內容傳給我們，我們會儘快處理。`, summary, true);
+ } finally {
+  clearTimeout(timer);
+  submitting = false;
+  submitBtn.disabled = false;
+  submitBtn.textContent = "送出訂單";
+ }
 });
+
+/* ---------- 初始化 ---------- */
+(() => {
+ const d = new Date();
+ d.setDate(d.getDate() + 1);
+ const pad = n => String(n).padStart(2, "0");
+ orderForm.elements.deliveryDate.min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+})();
+
+if ("IntersectionObserver" in window) {
+ new IntersectionObserver(entries => {
+  cartInView = entries[0].isIntersecting;
+  updateMiniCart();
+ }, {threshold: 0.15}).observe(document.getElementById("cart"));
+}
 
 document.getElementById("year").textContent = new Date().getFullYear();
+loadCart();
 renderCart();
 </script>
 </body></html>
