@@ -77,6 +77,14 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 .order-fields input,.order-fields textarea{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;border-radius:2px}
 .order-fields input:focus,.order-fields textarea:focus{outline:2px solid rgba(120,129,90,.45);outline-offset:1px}
 .order-fields textarea{min-height:80px;resize:vertical}
+.order-fields>*{min-width:0}
+.order-fields input[type=date]{max-width:100%;-webkit-appearance:none;appearance:none;min-height:44px}
+.order-fields input[readonly]{background:#f1ede2;color:var(--muted)}
+.order-group{margin-top:20px}
+.order-group:first-of-type{margin-top:0}
+.order-sub{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--olive);color:var(--green);font-size:15px;font-weight:500;letter-spacing:.06em;line-height:1.3}
+.same-check{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;color:var(--green);cursor:pointer}
+.same-check input{width:18px;height:18px;margin:0;accent-color:var(--green)}
 .req{color:#b4532f}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
@@ -122,14 +130,33 @@ footer{padding:26px 0;color:var(--muted);font-size:12px}.footer-row{display:flex
 <div id="cart-items" class="cart-items"><div class="cart-empty">購物車目前是空的，先從上方選擇想認識的水果吧。</div></div>
 
 <form id="order-form" class="order-form" hidden>
- <h4>收件資料</h4>
- <div class="order-fields">
-  <label>姓名 <span class="req">*</span><input name="customerName" type="text" required maxlength="30" autocomplete="name"></label>
-  <label>電話 <span class="req">*</span><input name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel"></label>
-  <label class="full">收件地址 <span class="req">*</span><input name="address" type="text" required maxlength="120" autocomplete="street-address"></label>
-  <label>希望到貨日（選填，實際日期依採收狀況確認）<input name="deliveryDate" type="date"></label>
-  <label class="full">備註（選填）<textarea name="note" maxlength="300" placeholder="例如：收件時間、是否可放置管理室"></textarea></label>
-  <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <h4>訂購資訊</h4>
+
+ <div class="order-group">
+  <h5 class="order-sub">訂購人資料</h5>
+  <div class="order-fields">
+   <label>訂購人姓名 <span class="req">*</span><input name="buyerName" type="text" required maxlength="30" autocomplete="name"></label>
+   <label>訂購人電話 <span class="req">*</span><input name="buyerPhone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel"></label>
+  </div>
+ </div>
+
+ <div class="order-group">
+  <h5 class="order-sub">收件人資料</h5>
+  <label class="same-check"><input type="checkbox" id="same-as-buyer"> 收件人與訂購人相同</label>
+  <div class="order-fields">
+   <label>收件人姓名 <span class="req">*</span><input name="recipientName" type="text" required maxlength="30" autocomplete="shipping name"></label>
+   <label>收件人電話 <span class="req">*</span><input name="recipientPhone" type="tel" inputmode="tel" required maxlength="20" autocomplete="shipping tel"></label>
+   <label class="full">收件地址 <span class="req">*</span><input name="address" type="text" required maxlength="120" autocomplete="shipping street-address"></label>
+  </div>
+ </div>
+
+ <div class="order-group">
+  <h5 class="order-sub">其他</h5>
+  <div class="order-fields">
+   <label>希望到貨日（選填，實際日期依採收狀況確認）<input name="deliveryDate" type="date"></label>
+   <label class="full">備註（選填）<textarea name="note" maxlength="300" placeholder="例如：收件時間、是否可放置管理室"></textarea></label>
+   <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </div>
  </div>
  <div class="cart-foot">
   <p>商品價格皆含運費；滿額折扣依商品總額計算。送出訂單後，店家會透過 LINE 或電話與你確認訂單及付款方式。</p>
@@ -380,8 +407,12 @@ function makeOrderId() {
 }
 
 function orderSummary(o) {
- const lines = [`訂單編號：${o.orderId}`, `姓名：${o.name}`, `電話：${o.phone}`, `地址：${o.address}`];
- if (o.deliveryDate) lines.push(`希望到貨日：${o.deliveryDate}`);
+ const lines = [
+  `訂單編號：${o.orderId}`, "",
+  "【訂購人】", `姓名：${o.buyerName}`, `電話：${o.buyerPhone}`, "",
+  "【收件人】", `姓名：${o.recipientName}`, `電話：${o.recipientPhone}`, `地址：${o.address}`
+ ];
+ if (o.deliveryDate) lines.push("", `希望到貨日：${o.deliveryDate}`);
  if (o.note) lines.push(`備註：${o.note}`);
  lines.push("", ...o.items.map(i => `${i.name}・${i.spec} × ${i.qty}　NT$${fmt(i.unitPrice * i.qty)}`), `折扣後總額：NT$${fmt(o.total)}`);
  return lines.join("\n");
@@ -426,18 +457,25 @@ orderForm.addEventListener("submit", async event => {
 
  const f = orderForm.elements;
  if (f.website.value) return; // 防機器人欄位被填寫時，直接略過
- const phoneDigits = f.phone.value.replace(/\D/g, "");
- if (phoneDigits.length < 8 || phoneDigits.length > 15) {
-  showToast("請填寫正確的聯絡電話");
-  f.phone.focus();
+ const validPhone = v => { const n = v.replace(/\D/g, "").length; return n >= 8 && n <= 15; };
+ if (!validPhone(f.buyerPhone.value)) {
+  showToast("請填寫正確的訂購人電話");
+  f.buyerPhone.focus();
+  return;
+ }
+ if (!validPhone(f.recipientPhone.value)) {
+  showToast("請填寫正確的收件人電話");
+  f.recipientPhone.focus();
   return;
  }
 
  const {subtotal, discount, total} = getTotals();
  const order = {
   orderId: makeOrderId(),
-  name: f.customerName.value.trim(),
-  phone: f.phone.value.trim(),
+  buyerName: f.buyerName.value.trim(),
+  buyerPhone: f.buyerPhone.value.trim(),
+  recipientName: f.recipientName.value.trim(),
+  recipientPhone: f.recipientPhone.value.trim(),
   address: f.address.value.trim(),
   deliveryDate: f.deliveryDate.value,
   note: f.note.value.trim(),
@@ -490,6 +528,24 @@ orderForm.addEventListener("submit", async event => {
   submitBtn.textContent = "送出訂單";
  }
 });
+
+/* ---------- 「收件人與訂購人相同」 ---------- */
+const sameAsBuyer = document.getElementById("same-as-buyer");
+function syncReceiver() {
+ const f = orderForm.elements;
+ const on = sameAsBuyer.checked;
+ f.recipientName.readOnly = on;
+ f.recipientPhone.readOnly = on;
+ if (on) {
+  f.recipientName.value = f.buyerName.value;
+  f.recipientPhone.value = f.buyerPhone.value;
+ }
+}
+sameAsBuyer.addEventListener("change", syncReceiver);
+orderForm.addEventListener("input", event => {
+ if (sameAsBuyer.checked && (event.target.name === "buyerName" || event.target.name === "buyerPhone")) syncReceiver();
+});
+orderForm.addEventListener("reset", () => setTimeout(syncReceiver, 0));
 
 /* ---------- 初始化 ---------- */
 (() => {
